@@ -1,0 +1,11 @@
+# dati generati dai notebook 02 (si ricreano eseguendoli)
+data/processed/
+
+# cartelle create dal notebook 01_overview_all_tables
+pipeline/
+outputs/
+
+# sistema / editor
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
