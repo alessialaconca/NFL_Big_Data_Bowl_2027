@@ -1,0 +1,110 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  MSc DATA ANALYSIS & MACHINE LEARNING — GROUP PROJECT REPORT
+%  NFL Big Data Bowl — Group 5
+% ============================================================
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{url}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+
+\graphicspath{{figures/}}
+
+% ---------- Page style ----------
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small \projectTitle}
+\lhead{\small \groupName}
+\rfoot{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+% ---------- Code listing style (for Spark / PySpark snippets) ----------
+\lstdefinestyle{code}{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    showstringspaces=false
+}
+\lstset{style=code}
+
+% ---------- Placeholders for parts still to be completed ----------
+% Replace every \todo{...} with the actual results before submission.
+% To check that none is left: search for "\todo" in the .tex files.
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TO DO: #1]}}}
+
+% ============================================================
+%  EDIT THESE FIELDS
+% ============================================================
+\newcommand{\projectTitle}{NFL Big Data Bowl: coverage, pressure and receiver movement}
+\newcommand{\groupName}{Group 5}
+
+\title{\projectTitle}
+\author{
+    Elena Fuschi (655550) \and Sara Biavasco (660194) \and Alessia La Conca (715358)
+    \\[4pt]
+    \small MSc in Data Science and Business Informatics \\
+    \small Course: Distributed Data Analysis and Mining — Academic Year 2026/2027
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+% ============================================================
+\begin{abstract}
+We analyse the NFL Big Data Bowl data (Kaggle), built on NFL Next Gen Stats: nine
+linked tables (about 2.3\,GB) that follow a cohort of 510 players from the
+2023--2025 drafts, with 22.65 million position records at 10\,Hz, 314,197
+player--play rows, Scouting Combine results and career statistics. Acting as
+analysts for an NFL coaching staff, we ask which defensive patterns limit
+passing plays and which movement information is useful. We explored every
+table in PySpark, checked keys, missing values and outliers, and documented the
+structural missingness of role-specific measures and the different grain of
+each table. The preparation pipeline converts the tracking data to Parquet
+partitioned by season, flags off-field frames and builds one time-aligned
+sequence per player trajectory. The first analytical question asks against
+which defensive coverages receivers create more separation at the throw and
+whether separation leads to better outcomes. Zone coverages allow about twice
+the separation of man coverages (median 3.1 versus 1.5 yards) and more
+completions (66\% versus 54\%), while yards after the catch and expected points
+added vary much less across coverages.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+\input{Introduction}
+\input{DataAndMethods}
+\input{Results}
+\input{Conclusions}
+\input{GenAI_Usage_Declaration}
+
+\end{document}

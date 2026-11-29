@@ -1,0 +1,41 @@
+\section{Conclusions}
+
+\paragraph{Answer to the analytical question addressed so far.}
+\begin{enumerate}[label=A\arabic*.]
+    \item \textbf{Separation and coverage.} Receivers create about twice as much
+    separation against zone coverages (median 3.1 yards) as against man
+    coverages (1.5 yards); the most permissive is Cover~2 Zone (3.7), the
+    tightest Cover~2 Man (1.3). More separation comes with more completions
+    (64--71\% versus 53--55\%), but not with more YAC or higher EPA: EPA
+    differences between coverages are small, and Cover~4 is the only zone that
+    limits the run after the catch (3.95 yards). For the coaching staff,
+    allowing separation does not automatically mean allowing points.
+\end{enumerate}
+
+\paragraph{Spark choices.}
+Tracking data (22.65 million rows) are read once with an explicit schema and
+stored as Parquet partitioned by season, so analyses read only the columns and
+seasons they need. Large tables are reduced to the grain of the question
+(trajectory, play, player) before being joined with \texttt{broadcast} to the
+small tables. Trajectory sequences are built with a single shuffle on the
+trajectory key, and expensive checks on frame order are run on a reproducible
+sample of whole plays.
+
+\paragraph{Limitations.}
+\begin{itemize}
+    \item \textbf{Partial cohort.} Only players from the 2023--2025 drafts are
+    tracked (median 1--4 per play): we cannot reconstruct defenders' positions
+    or compute separation from tracking, and we rely on the measures already
+    computed in \texttt{player\_play}. The cohort grows over time (156, 318 and
+    448 tracked players), so seasons are not equivalent samples, and the results
+    apply to players in their first, second and third years.
+    \item \textbf{Limited positions.} The Combine covers only DB, OL, DL, WR and
+    TE, and agility drills are missing for over 60\% of the players with a
+    position-dependent pattern.
+    \item \textbf{Descriptive analyses.} A1 compares groups without controlling
+    for game situation: the choice of coverage depends on score, time and field
+    position, which also influence outcomes. EPA differences are not reported
+    with confidence intervals.
+    \item \textbf{Small groups.} Cover~2 Man (56 receptions) and prevent (23
+    targeted passes) have too few cases for reliable conclusions.
+\end{itemize}

@@ -1,0 +1,96 @@
+\section{Results}
+
+% ============================================================
+\subsection{A1 -- Separation and coverage}
+\label{sec:res-a1}
+
+Table~\ref{tab:a1-summary} summarises, for each coverage, separation at the
+throw, pass outcomes and EPA. Figure~\ref{fig:a1} shows the same values ordered
+by median separation.
+
+\begin{table}[H]
+\centering
+\small
+\caption{A1: separation and outcomes by coverage type. Receiver rows (WR, slot,
+TE) with separation recorded, seasons 2023--2025, prevent excluded. Receptions
+are the receiver's own; EPA is counted once per play.}
+\label{tab:a1-summary}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Coverage & Rows & Median sep. & Sep.\ Q1--Q3 & \% compl. & Receptions & Mean YAC & EPA/play \\
+ & & (yards) & (yards) & & & (yards) & (plays) \\
+\midrule
+Cover 2 Zone & 6,164  & 3.69 & 2.23--5.30 & 70.5 & 778   & 4.79 & $+0.050$ (4,621) \\
+Cover 3 Zone & 14,433 & 3.07 & 1.80--4.64 & 66.1 & 2,035 & 4.79 & $+0.092$ (10,912) \\
+Cover 6 Zone & 3,971  & 3.05 & 1.69--4.55 & 66.3 & 484   & 4.71 & $+0.088$ (2,979) \\
+Cover 4 Zone & 7,322  & 2.80 & 1.58--4.35 & 64.3 & 1,013 & 3.95 & $+0.067$ (5,401) \\
+Cover 0 Man  & 2,162  & 2.03 & 1.09--3.88 & 53.3 & 300   & 4.62 & $+0.050$ (1,697) \\
+Cover 1 Man  & 9,855  & 1.48 & 0.98--2.54 & 54.6 & 1,221 & 4.51 & $+0.049$ (7,320) \\
+Cover 2 Man$^{*}$ & 565 & 1.32 & 0.90--1.98 & 53.3 & 56   & 4.71 & $+0.126$ (441) \\
+\midrule
+Zone (total) & 31,890 & 3.12 & -- & -- & -- & -- & -- \\
+Man (total)  & 12,582 & 1.53 & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+
+\smallskip
+\footnotesize{$^{*}$ Cover 2 Man: only 56 receptions and 441 plays, values unreliable.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{A1_coverage_summary.png}
+\caption{Separation at the throw (median and interquartile range), share of
+completed passes and mean YAC per reception, by coverage type.}
+\label{fig:a1}
+\end{figure}
+
+\paragraph{Separation depends mainly on the coverage family.}
+Against zone coverages receivers have a median separation of 3.1 yards, against
+man coverages 1.5 yards: about twice as much. This is consistent with how the two
+families work: in man coverage each defender follows a receiver, in zone
+coverage he defends an area and the receiver can settle between two zones.
+Within zones, separation grows from Cover~4 (2.8) to Cover~2 (3.7); within man
+coverages, Cover~0, with no deep help, allows more separation and more
+variability (Q3 = 3.9 yards) than Cover~1 and Cover~2.
+
+\paragraph{More separation, more completions.}
+The completion rate follows the same order: 64--71\% against zone coverages,
+53--55\% against man coverages. At group level, then, greater separation is
+associated with more completions.
+
+\paragraph{YAC and EPA change much less.}
+Mean YAC lies between 4.5 and 4.8 yards for all coverages except Cover~4 (3.95).
+Cover~4 keeps four defenders deep who close quickly on the receiver after the
+catch: it is the only zone that allows separation and completions but limits the
+run after the catch. Mean EPA per play also varies little (from $+0.05$ to
+$+0.09$, excluding Cover~2 Man), small differences compared with the variability
+of EPA across plays (interquartile range from $-0.73$ to $+0.69$).
+
+Two cases deserve attention. \textbf{Cover~2 Zone} allows the most separation and
+the most completions, so at first sight it would seem the least effective; yet
+it has the lowest EPA among zones ($+0.05$): it gives up short passes that gain
+little. \textbf{Cover~2 Man} allows the least separation but has the highest EPA
+($+0.13$) and is rarely used (441 plays). A possible explanation is that these
+coverages are called at different moments of the game: Cover~2 Man in high-risk
+situations, when the offense is close to scoring, Cover~2 Zone when a short gain
+is worth little. We have not tested this hypothesis, which requires a comparison
+by field position, quarter and score; moreover, with 56 receptions the Cover~2
+Man values are unstable.
+
+\paragraph{Alignment at the snap.}
+Figure~\ref{fig:a1-pos} distinguishes outside WRs, slot receivers and TEs. In
+almost every coverage slot receivers and TEs get more separation than outside
+WRs (for example Cover~3: 2.92 WR, 3.24 slot, 3.28 TE); the largest gap is
+against Cover~0 (1.79 WR versus 2.60 slot). The order of the coverages is the
+same for all three alignments, so the main result does not depend on the mix of
+roles.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{A1_separation_boxplot.png}
+\caption{Separation at the throw by coverage and alignment at the snap
+(outliers not shown).}
+\label{fig:a1-pos}
+\end{figure}

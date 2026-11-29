@@ -1,0 +1,57 @@
+\section{Introduction}
+
+In American football every passing play is a contest between two plans: the
+quarterback looks for an open receiver, while the defense chooses a coverage and
+decides how many players to send after the quarterback. Since 2016 the NFL has
+recorded the position of every player ten times per second with RFID sensors
+(\emph{Next Gen Stats}), and the NFL Big Data Bowl releases these data together
+with the context of each play, the athletic tests of the Scouting Combine and
+career statistics.
+
+We take the role of the data analysts of an NFL coaching staff. The coach wants
+to know \textbf{which defensive patterns limit passing opportunities} and
+\textbf{which regularities in player movement are useful} to prepare games and
+evaluate players. The same questions matter to scouts: knowing whether what a
+player shows at the Combine carries over to games helps draft decisions.
+
+Two properties of the data shape the whole project. The first is
+\textbf{granularity}: the nine tables describe different units (a player in one
+frame, a player in one play, a game, a prospect), so every statistic must be
+computed at the right grain. The second is the \textbf{cohort}: only the 510
+players of the 2023--2025 drafts are tracked, with a median of one to four per
+play, not all 22 players on the field. We therefore use the measures already
+computed in \texttt{player\_play} (for example separation at the throw) when the
+positions of opponents are needed, and the tracking data when we need the
+movement of a single player.
+
+This report covers the stages completed so far, all in PySpark: (i) exploration
+of each table and of the links between tables; (ii) quality assessment and
+preparation, including the conversion of tracking data to Parquet and the
+construction of one sequence per trajectory; (iii) the first analytical question
+(A1), answered with aggregations and group comparisons.
+
+\subsection{Project Goal}
+
+\paragraph{Analytical questions}
+\begin{enumerate}[label=A\arabic*.]
+    \item \textbf{Separation and coverage.} Against which defensive coverages do
+    receivers create more separation at the moment of the throw, and is greater
+    separation associated with more completions and more yards after the catch
+    (YAC)?
+    \item \textbf{Pressure and outcome.} When a cohort defender blitzes or gets
+    off the line quickly after the snap (\emph{get-off}), how often does the play
+    end in a sack and how does EPA change, given down and distance?
+    \item \textbf{From the Combine to the game.} Does the speed measured at the
+    Combine (40-yard dash and 10-yard split) show up in games: in separation for
+    receivers, in get-off and pressure for defenders?
+\end{enumerate}
+
+\paragraph{Mining / modeling questions}
+\begin{enumerate}[label=M\arabic*.]
+    \item \textbf{Movement motifs} (unsupervised). Do receivers' movements after
+    the snap contain short recurring patterns (motifs), and does their presence
+    group trajectories into recognisable movement types?
+    \item \textbf{Pass completion} (supervised). Can we predict whether a pass to
+    a receiver will be completed, using only information available when the
+    quarterback releases the ball?
+\end{enumerate}
