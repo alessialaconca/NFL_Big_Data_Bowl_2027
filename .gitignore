@@ -1,5 +1,5 @@
 # dati generati dai notebook 02 (si ricreano eseguendoli)
-data/processed/
+#data/processed/
 
 # cartelle create dal notebook 01_overview_all_tables
 pipeline/
