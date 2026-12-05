@@ -13,12 +13,32 @@ We used generative AI tools in the parts listed below.
     has been done. Then use the Overleaf we wrote as the main basis for the style
     of the tex and for the core content to include. Then add what has not been
     explained, taking it from the code in the notebooks, to comply with what the
-    professor requires in the general guidelines and in the Overleaf ones.''} and
+    professor requires in the general guidelines and in the Overleaf ones.''},
     \emph{``It must be in English.''} and \emph{``Stop at the part we have
-    reached in the notebooks, do not go further.''} We reread and checked every number and
-    every statement against the notebook outputs.
+    reached in the notebooks, do not go further.''}
+    \item \textbf{Claude (Anthropic)} in a second session, with the prompt
+    (originally in Italian): \emph{``Review the data understanding code for
+    player\_play and combine\_tracking; review the report for analytical
+    question 1; write the A2 and A3 parts; do the unsupervised task from
+    scratch (data checks: missing values only in the events, formatting,
+    outlier removal only for this task); write the supervised learning part of
+    the report''}, followed by our notes on the choices made in the supervised
+    notebook. In this session the tool:
+    \begin{itemize}
+        \item reviewed the notebooks \texttt{01c} and \texttt{01f}: it added the
+        conversion of empty strings to null, the link check on the Parquet
+        tracking and the check of implausible speeds by entity type;
+        \item wrote the unsupervised notebook \texttt{04\_unsupervised\_motifs}
+        (data checks, symbol and motif representation, K-Means and Bisecting
+        K-Means, evaluation), following the data checks we specified;
+        \item regenerated the A2 and A3 figures with English labels from our
+        notebooks, and wrote the A2, A3, M1 and M2 sections of the report from
+        the notebook outputs.
+    \end{itemize}
 \end{itemize}
 
-The questions, the analysis and modelling choices, the execution of the code and
-the interpretation of the results were carried out by the group, which remains
-responsible for the submitted code, analysis and results.
+We reread and checked every number and statement against the notebook outputs.
+The questions, the analytical and supervised choices and the interpretation of
+the results are ours; the design of the unsupervised pipeline was proposed by
+the tool and reviewed by us. The group remains responsible for the submitted
+code, analysis and results.

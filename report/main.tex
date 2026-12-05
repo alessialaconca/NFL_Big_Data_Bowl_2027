@@ -60,7 +60,7 @@
 % ============================================================
 %  EDIT THESE FIELDS
 % ============================================================
-\newcommand{\projectTitle}{NFL Big Data Bowl: coverage, pressure and receiver movement}
+\newcommand{\projectTitle}{NFL Big Data Bowl Analysis}
 \newcommand{\groupName}{Group 5}
 
 \title{\projectTitle}
@@ -68,7 +68,7 @@
     Elena Fuschi (655550) \and Sara Biavasco (660194) \and Alessia La Conca (715358)
     \\[4pt]
     \small MSc in Data Science and Business Informatics \\
-    \small Course: Distributed Data Analysis and Mining — Academic Year 2026/2027
+    \small Course: Distributed Data Analysis and Mining, Academic Year 2026/2027
 }
 \date{\today}
 
@@ -80,21 +80,25 @@
 % ============================================================
 \begin{abstract}
 We analyse the NFL Big Data Bowl data (Kaggle), built on NFL Next Gen Stats: nine
-linked tables (about 2.3\,GB) that follow a cohort of 510 players from the
+linked tables (about 2.3\,GB) following a cohort of 510 players from the
 2023--2025 drafts, with 22.65 million position records at 10\,Hz, 314,197
 player--play rows, Scouting Combine results and career statistics. Acting as
 analysts for an NFL coaching staff, we ask which defensive patterns limit
-passing plays and which movement information is useful. We explored every
-table in PySpark, checked keys, missing values and outliers, and documented the
-structural missingness of role-specific measures and the different grain of
-each table. The preparation pipeline converts the tracking data to Parquet
-partitioned by season, flags off-field frames and builds one time-aligned
-sequence per player trajectory. The first analytical question asks against
-which defensive coverages receivers create more separation at the throw and
-whether separation leads to better outcomes. Zone coverages allow about twice
-the separation of man coverages (median 3.1 versus 1.5 yards) and more
-completions (66\% versus 54\%), while yards after the catch and expected points
-added vary much less across coverages.
+passing plays and which movement information is useful. The PySpark pipeline
+converts tracking to Parquet partitioned by season and builds one time-aligned
+sequence per trajectory. Zone coverages allow twice the separation of man
+coverages (median 3.1 versus 1.5 yards) and more completions, while yards after
+the catch and EPA vary little. At equal down and distance, a blitz raises the
+sack rate by 2 points without lowering EPA, whereas a fast get-off of a lineman
+lowers the offense's EPA by 0.06 points per play. Combine speed carries over to
+games only for interior linemen ($\rho \approx 0.5$). Gradient-boosted trees
+predict pass completion from pre-catch information with a ROC AUC of 0.74 on
+the most recent games (70\% accuracy against a 62\% baseline); adding tracking
+features raises it to 0.75. Finally, representing receiver paths as sequences of
+direction and speed symbols, K-Means and Bisecting K-Means on motif vectors find
+ten recognisable movement types (silhouette 0.31 for K-Means), which agree only
+loosely with the recorded routes because they describe the first seconds before
+the throw.
 \end{abstract}
 
 \newpage

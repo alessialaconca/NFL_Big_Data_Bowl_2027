@@ -3,12 +3,9 @@
 % ============================================================
 \subsection{Dataset}
 
-The data come from the \textbf{NFL Big Data Bowl} published on Kaggle and are
-built on NFL \emph{Next Gen Stats}: the position of each player is recorded by
-RFID sensors in the shoulder pads at 10\,Hz; play context and outcomes come from
-the official play-by-play; athletic tests come from the Scouting Combine. Use is
-governed by the Kaggle competition terms, which allow non-commercial and
-educational use. The domain is the NFL in the 2023, 2024 and 2025 seasons
+The data come from the NFL Big Data Bowl published on Kaggle and are
+built on NFL Next Gen Stats: the position of each player is recorded every 10\,Hz; play context and outcomes come from
+the official play-by-play; athletic tests come from the Scouting Combine. The domain is the NFL in the 2023, 2024 and 2025 seasons
 (preseason, regular season and playoffs).
 
 The nine tables follow a cohort of 510 players from the 2023--2025 drafts,
@@ -41,22 +38,17 @@ Total & & $\approx$23.4 M & 158 & $\approx$2.3 GB \\
 \end{tabular}}
 \end{table}
 
-\paragraph{The five Vs.}
-\textbf{Volume}: 23.4 million rows and about 2.3\,GB, 90\% of which is tracking.
-\textbf{Velocity}: positions arrive at 10\,Hz, so a single 7-second play produces
-about 70 rows per player. \textbf{Variety}: time series of coordinates,
-relational tables and free text (\texttt{play\_description}).
-\textbf{Veracity}: only the cohort is tracked (median 1--4 players per play), some
-measures are missing by design and some coordinates fall outside the field.
-\textbf{Value}: player movement can be linked to play outcomes.
+Here the dataset is presented in terms of the 5 relevant V's:
+\begin{itemize}
+    \item \textbf{Volume}: 23.4 million rows and about 2.3\,GB, 90\% of which is tracking.
+    
+    \item Velocity: positions arrive at 10\,Hz, so a single 7-second play produces about 70 rows per player. 
+    \item Variety: time series of coordinates,relational tables and free text (\texttt{play\_description}).
+    \item Veracity: only the cohort is tracked (median 1--4 players per play), some
+    measures are missing by design and some coordinates fall outside the field.
+    \item Value: player movement can be linked to play outcomes.
 
-\paragraph{Integration.}
-Tables are integrated through joins on the shared keys. \texttt{player\_play} is
-the base table for A1; play context from \texttt{player\_play} is joined to the
-tracking data on \texttt{(game\_id, play\_id, nfl\_id)} to build the trajectory
-sequences; the small tables (\texttt{players}, \texttt{games}) are joined on
-\texttt{nfl\_id} and \texttt{game\_id}.
-
+\end{itemize}
 % ============================================================
 \subsection{Data Understanding}
 
@@ -75,30 +67,28 @@ We merged the three files, which share the same columns, adding a
 orientation \texttt{o} and direction of motion \texttt{dir} (degrees), and the
 \texttt{event} label.
 
-The tracking data contain 1,001 games, 114,565 plays and \textbf{314,944
-trajectories} \texttt{(game\_id, play\_id, nfl\_id)}. Each trajectory is a short
-time series: the median length is 69 frames (6.8\,s), the 99th percentile about
-124 frames and the maximum 688 frames (68.7\,s, a single 2024 trajectory). In a
+The tracking data contain 1,001 games, 114,565 plays and 314,944
+trajectories \texttt{(game\_id, play\_id, nfl\_id)}. Each trajectory is a short
+time series: the median length is 69 frames (6.8\,s), even though the maximum is 688 frame-long (68.7\,s, a single 2024 trajectory). In a
 sample of 1\% of the plays, selected with a stable hash on
-\texttt{(game\_id, play\_id)}, \textbf{all} 229,846 intervals between
-consecutive frames are exactly 100\,ms: there are no gaps and no repeated
-timestamps.
+\texttt{(game\_id, play\_id)}, all 229,846 intervals between
+consecutive frames are exactly 100\,ms: there are no gaps and no repeated timestamps.
 
 The cohort grows over the seasons: 156 tracked players in 2023, 318 in 2024 and
 448 in 2025, and the median number of tracked players per play rises from 1 to
 4. Tracking therefore does not describe all 22 players on the field: we cannot
-directly compute the distance between a receiver and his defender, which is why
-A1 uses the separation already computed in \texttt{player\_play}.
+directly compute the distance between a receiver and his defender.
 
-Speed has a median of 2.07\,yd/s, a 99th percentile of 8.19\,yd/s and a maximum
+Speed has a median of 2.07\,yd/s and a maximum
 of 16.88\,yd/s (Figure~\ref{fig:tracking-eda}, left). The peak near zero
 corresponds to players standing still before the snap. The median time from snap
-to throw is 2.6\,s (95th percentile 4.9\,s), from snap to handoff 1.3\,s. The
+to throw is 2.6\,s, from snap to handoff 1.3\,s. The
 \texttt{event} column is empty in 93.4\% of the frames: this is not missing data,
-because only some instants are labelled (\texttt{ball\_snap},
+because only some instants are labelled(\texttt{ball\_snap},
 \texttt{pass\_forward}, \texttt{tackle}\ldots). Events are used to align
 trajectories in time.
 
+% aggiungere il codice nei notebook per creare il grafico a destra
 \begin{figure}[H]
 \centering
 \begin{subfigure}{0.56\linewidth}
@@ -107,36 +97,34 @@ trajectories in time.
 \begin{subfigure}{0.42\linewidth}
     \includegraphics[width=\linewidth]{tracking_field_density.png}
 \end{subfigure}
-\caption{Left: distribution of speed over the 22.65 million frames, up to the
-99th percentile, with the upper tail shown in bands. Right: frames per
-$2\times2$ yard cell (log scale); players occupy mostly the central strip of the
-field.}
+\caption{Left: distribution of speed over the 22.65 million frames.
+Right: frames per
+$2\times2$ yard cell (log scale)}
 \label{fig:tracking-eda}
 \end{figure}
 
 \subsubsection{Player\_play}
 
 This is the central table for the analytical questions: one row per player in a
-play, with 64 columns. It contains \textbf{314,197 rows}, 1,001 games, 114,954
-plays and 497 players; a play involves a median of 2 cohort players (95th
-percentile 6, maximum 11). The columns belong to two levels:
+play, with 64 columns. It contains 314,197 rows, 1,001 games, 114,954
+plays and 497 players; a play involves a median of 2 cohort players. The columns belong to two levels:
 \begin{itemize}
-    \item \textbf{play columns}, repeated identically for every player: down,
-    yards to go, score, EPA, \texttt{pass\_result}, yards gained, offensive
-    formation, defensive coverage;
-    \item \textbf{player columns}: alignment at the snap
+    \item play columns, repeated identically for every player: \texttt{down},
+    \texttt{yards to go}, \texttt{score}, \texttt{EPA}, \texttt{pass\_result}, \texttt{yards gained}, \texttt{offensive
+    formation}, \texttt{defensive coverage;}
+    \item player columns: alignment at the snap
     (\texttt{lined\_up\_position}), route run (\texttt{route\_ran}), separation
-    at the throw, \emph{cushion}, pressure allowed, blitz, get-off, sack,
-    tackles.
+    at the throw, \texttt{cushion}, \texttt{pressure allowed}, \texttt{blitz}, \texttt{get-off}, \texttt{sack},
+    \texttt{tackles}.
 \end{itemize}
 We verified that in all 114,954 plays the play columns take a single value
 across the players of the same play. The only exception is
 \texttt{dropback\_duration}, present only in the quarterback's row, so it is a
 player column. In practice, an EPA mean computed over rows would weight each play
 by the number of cohort players involved: play statistics must be computed once
-per \texttt{(game\_id, play\_id)}.
+per \texttt{(game\_id, play\_id)}, it is a semi-additive measure.
 
-Many columns have \textbf{structural} missing values, tied to the player's role
+Many columns have structural missing values, tied to the player's role
 or to the type of play (Table~\ref{tab:pp-missing}). For example, separation
 exists almost only for WRs and TEs, and pressure allowed only for blockers. These
 values are not errors and must not be replaced by zero.
@@ -164,20 +152,14 @@ Column & Missing & Why it is missing \\
 \end{table}
 
 At play level, 43,972 plays are not passes, 39,135 are completed passes, 21,971
-incomplete, 4,617 sacks, 3,856 quarterback scrambles and 1,403 interceptions.
+incomplete, 4,617 sacks and 1,403 interceptions.
 EPA per play has a median of $-0.21$ and ranges from $-12.9$ to $+9.0$. The most
 frequent coverages are Cover~3 (zone), Cover~1 (man) and Cover~4 (zone); Cover~2
 man and prevent are rare (Table~\ref{tab:a1-summary}).
 
-\paragraph{Targeted passes.}
-The table contains \textbf{9,842 passes} thrown to a cohort player
+The table contains 9,842 passes thrown to a cohort player
 (\texttt{target = TRUE}): 6,256 completed, 3,319 incomplete and 267
-intercepted. Merging incompletions and interceptions, the positive class
-(completed) accounts for \textbf{63.6\%}. The share is stable across seasons
-(64.3\% in 2023 on 1,978 passes, 63.4\% in 2024 on 3,300, 63.3\% in 2025 on
-4,564). 98.7\% of the targets are WRs, slot receivers or TEs. Among targets,
-coverage is missing in 4\% of the cases and cushion in 9\%, while separation and
-route are always present.
+intercepted.
 
 \subsubsection{Combine results and Combine tracking}
 \label{sec:eda-combine}
@@ -189,28 +171,21 @@ quarterbacks, running backs and linebackers are not included.
 
 Agility tests are missing for most players: three cone 64.7\%, bench press
 62.4\%, short shuttle 60.6\%, while the 40-yard dash and the 10-yard split are
-missing for about 17\%. Missingness follows a \textbf{pattern by position and
-year} (Figure~\ref{fig:combine}): the three cone is missing for 80\% of DBs and
-50\% of OLs. Tests tend to appear together: the most frequent combination (129
-players, 25.3\%) is 40-yard dash, vertical jump and broad jump with no other
-test. The comparison with \texttt{combine\_tracking} shows that in about 6\% of
-the cases an agility drill was tracked but its result was not recorded.
+missing for about 17\%. Missingness follows a pattern by position and
+year (Figure~\ref{fig:combine}): the three cone is missing for 80\% of DBs and
+50\% of OLs. The missing values are not further managed since it is possible for players to choose to opt out from physical tests that might negatively affect their overall scores.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\linewidth]{combine_missing_by_position.png}
-\caption{Share of missing Combine results by position group. Agility drills and
-bench press are missing for most players, with large differences between
-positions.}
+\caption{Share of missing Combine results by position group.}
 \label{fig:combine}
 \end{figure}
 
 The relevant correlations are \texttt{forty}--\texttt{ten\_yd\_split}
 ($r=0.95$) and three cone--short shuttle ($r=0.89$). The correlation between
 weight and 40-yard time is high on the whole sample ($r=0.91$) but is driven
-mainly by differences between positions: within position it ranges from 0.11
-(OL) to 0.87 (DL). Comparisons of speed between players are therefore
-meaningful only within position.
+mainly by differences between positions.
 
 \texttt{combine\_tracking} (463,189 rows, 6,861 player--drill--attempt
 sequences) has no missing values and no duplicate keys, and its intervals are
@@ -221,7 +196,7 @@ regular at 100\,ms. All 510 players appear in both Combine tables.
 \texttt{players} has 510 rows and a unique key. 127 players (24.9\%) have no
 draft round or pick: all three fields are missing together, no case is partial,
 and checking some examples shows these are undrafted players, so the absence is
-informative. Two pairs of namesakes have different \texttt{nfl\_id}s.
+informative. 
 
 \texttt{games} has 1,002 games (334 per season: 816 regular season, 147
 preseason, 39 playoff), with no missing values or duplicates. It contains no
@@ -232,24 +207,23 @@ starting with the following calendar year.
 \texttt{player\_career\_successes} has 510 rows and no missing values. 18.6\% of
 the players (95) never played a snap: the zero is a real value. Totals depend on
 how many seasons a player has had (at most 51, 35 and 17 games for the 2023,
-2024 and 2025 drafts), so they should be compared per game played. Career
-statistics are future outcomes with respect to the plays: we do not use them as
-predictors, to avoid \emph{leakage}.
+2024 and 2025 drafts), so they should be compared per game played. 
 
-\subsubsection{Links between tables}
+%
+%\subsubsection{Links between tables}
 
-Before every join we checked key coverage with \emph{left semi} and \emph{left
-anti joins} on distinct keys. All \texttt{nfl\_id}s in tracking and
-\texttt{player\_play} exist in \texttt{players}, all \texttt{game\_id}s exist in
-\texttt{games}, and the \texttt{team\_abbr} of each row is always one of the two
-teams of the game. Of the 314,944 trajectories, 312,447 (99.2\%) have a row in
-\texttt{player\_play}; 2,497 trajectories have none and 5,240
-\texttt{player\_play} rows have no trajectory. To avoid silently losing rows,
-play context is added to tracking with a \emph{left join}. Only one game in
-\texttt{games} (2023100108) has no tracking.
+%Before every join we checked key coverage with left semi and left
+%anti joins on distinct keys. All \texttt{nfl\_id}s in tracking and
+%\texttt{player\_play} exist in \texttt{players}, all \texttt{game\_id}s exist in
+%\texttt{games}, and the \texttt{team\_abbr} of each row is always one of the two
+%teams of the game. Of the 314,944 trajectories, 312,447 (99.2\%) have a row in
+%\texttt{player\_play}; 2,497 trajectories have none and 5,240
+%\texttt{player\_play} rows have no trajectory. To avoid silently %losing rows,
+%play context is added to tracking with a left join. Only one game in
+%\texttt{games} (2023100108) has no tracking.
 
 % ============================================================
-\subsection{Data Validation, Quality Assessment and Handling}
+\subsection{Data Validation, Quality Assessment and Handling, Data Processing and Feature Engineering}
 
 Table~\ref{tab:dq-summary} summarises the issues found and how we handled them.
 The general rule was not to delete rows: we flag suspicious cases with a column
@@ -275,18 +249,17 @@ empty string converted to \texttt{null} \\
 new table with one row per play (\texttt{player\_play\_aggregate.csv}) \\
 \texttt{player\_play}: plays nullified by penalty & 12,490 rows (4.0\%) &
 flagged; 1,373 of the 1,383 rows without \texttt{lined\_up\_position} belong to these plays \\
-Tracking: off-field frames & about 83,700 frames (0.37\%); 2.85\% of trajectories &
+\texttt{tracking}: off-field frames & about 83,700 frames (0.37\%); 2.85\% of trajectories &
 kept; flag \texttt{off\_field} per frame and \texttt{traj\_off\_field} per trajectory \\
-Tracking: \texttt{out\_of\_bounds} event with the player inside the field & 96.0\% of frames with that event &
+\texttt{tracking}: \texttt{out\_of\_bounds} event with the player inside the field & 96.0\% of frames with that event &
 no correction: the event belongs to the play (the ball or another player goes out), not to each player \\
-Tracking: negative acceleration & 82 frames (2025) &
+\texttt{tracking}: negative acceleration & 82 frames (2025) &
 flagged and kept (possible sign convention for deceleration) \\
-Tracking: empty \texttt{event} & 93.4\% of frames & not missing: instants without an event \\
-Combine: three cone and short shuttle & 64.7\% and 60.6\% missing &
+\texttt{tracking}: empty \texttt{event} & 93.4\% of frames & not missing: instants without an event \\
+\texttt{combine}: three cone and short shuttle & 64.7\% and 60.6\% missing &
 columns dropped; new column \texttt{has\_agility\_test} (233 of 510) \\
-Combine tracking: implausible speeds & about 100 values & flagged; the table is not used as a predictor \\
-Players: missing draft data & 127 players (24.9\%) & informative absence: new column \texttt{draft\_status} \\
-Career: all-zero rows & 88 players (17.3\%) & kept as real values \\
+\texttt{players}: missing draft data & 127 players (24.9\%) & informative absence: new column \texttt{draft\_status} \\
+\texttt{career}: all-zero rows & 88 players (17.3\%) & kept as real values \\
 Duplicates & 0 in all tables & no action \\
 \bottomrule
 \end{tabularx}
@@ -311,55 +284,24 @@ equal to 1 if at least one of the two drills is recorded in the Combine results
 or tracking. We kept \texttt{forty} and \texttt{ten\_yd\_split} despite their
 0.95 correlation, because together they describe initial acceleration. The other correlations are consistent with player
 physiology and are kept; any selection is done within each model. The
-\emph{NGS athleticism score} is a summary percentile computed from the tests and
+NGS athleticism score is a summary percentile computed from the tests and
 is not used together with the tests it is derived from.
 
-% ============================================================
-\subsection{Data Processing and Feature Engineering}
 
 Preparation is split into five notebooks (\texttt{02\_data\_preparation}), to be
 run in order; each reads raw or intermediate data and writes to
 \texttt{data/processed}.
 
-\begin{enumerate}
-    \item \textbf{02a -- Tracking to Parquet.} The three CSV files are read once
-    with an explicit schema, merged with the \texttt{season} column and written to
-    \texttt{game\_tracking.parquet}, partitioned by season.
-    \item \textbf{02b -- Off-field flags.} Adds \texttt{off\_field} (frames with
-    \texttt{x}$\notin[0,120]$ or \texttt{y}$\notin[0,53.3]$) and
-    \texttt{traj\_off\_field} (maximum of the flag over the trajectory).
-    \item \textbf{02c -- Sequences per trajectory.} Builds
-    \texttt{tracking\_sequences.parquet}, with \textbf{one row per player--play}
-    (314,944 rows). Three transformations make trajectories comparable:
-    \begin{itemize}
-        \item \emph{direction of play}: if \texttt{play\_direction = left},
-        $x \leftarrow 120 - x$ and $y \leftarrow 53.3 - y$, so that all plays
-        move to the right;
-        \item \emph{time alignment}: for each play we take the
-        \texttt{ball\_snap} instant and compute the relative frame
-        $\text{frame} = \text{round}(10\cdot(t - t_\text{snap}))$, negative
-        before the snap and 0 at the snap;
-        \item \emph{sequence}: frames are collected into time-ordered arrays
-        (\texttt{frame}, \texttt{x}, \texttt{y}, \texttt{s}, \texttt{a},
-        \texttt{dir}, \texttt{o}, \texttt{event}), together with
-        \texttt{lined\_up\_position} taken from \texttt{player\_play}.
-    \end{itemize}
-    \item \textbf{02d -- Player\_play per play.} Creates
-    \texttt{player\_play\_aggregate.csv} with one row per play (114,954 rows) and
-    the play columns: quarter, down, yards to go, possession team, EPA,
-    \texttt{pass\_result}, yards gained and coverage.
-    \item \textbf{02e -- Combine.} Creates \texttt{combine\_results\_clean.csv}
-    with \texttt{has\_agility\_test} and without the two agility drills.
-\end{enumerate}
+The three game tracking CSV files are read once with an explicit schema, merged with the \texttt{season} column and written to \texttt{game\_tracking.parquet}, partitioned by season.
 
-Other derived variables are defined within each analysis:
-\texttt{draft\_status} in \texttt{players} and, for A1, the set of receivers
-(\texttt{lined\_up\_position} $\in$ \{WR, SLOT\_WR, TE\} with separation and
-coverage recorded). No scaling or encoding has been applied so far, because A1
-only uses group-by aggregations.
-
-% ============================================================
 \subsection{Analytics Tasks}
+
+All three analytical questions use \texttt{player\_play}, read with
+\texttt{multiLine=True}; in every notebook the empty strings written in the CSV
+(for example \texttt{pass\_result} on running plays) are converted to
+\texttt{null} before filtering. Extreme values are \emph{kept} in these
+analyses: they are part of what we want to describe, and we report medians or
+rank correlations where a few extreme cases could dominate a mean.
 
 \subsubsection{A1 -- Separation and coverage}
 \label{sec:met-a1}
@@ -389,11 +331,259 @@ purpose; placing it next to Cover~1 or Cover~3 would distort the comparison.
 \begin{itemize}
     \item separation (quartiles and mean), also split by WR, slot and TE with a
     \emph{pivot} on alignment at the snap;
-    \item share of completed and intercepted passes over receiver rows;
+    \item share of completed and intercepted passes, computed on the receiver
+    rows: since \texttt{pass\_result} belongs to the play, this is the
+    completion rate of the plays in which our receivers ran a route, with each
+    play counted once per cohort receiver on the field;
     \item mean and median YAC on the receiver's own receptions only
     (\texttt{target = TRUE} and \texttt{pass\_result = C});
     \item mean EPA \textbf{once per play} (\texttt{dropDuplicates} on
     \texttt{game\_id, play\_id}), because coverage and EPA belong to the play.
+\end{itemize}
+
+\subsubsection{A2 -- Pressure, sacks and EPA}
+\label{sec:met-a2}
+
+\textbf{Approach.} Group comparison within strata. Blitzing and get-off are
+measured on the individual defender, while sacks and EPA belong to the play.
+Down and distance influence both the defensive call and the outcome (third and
+long is both a blitz situation and a sack situation), so every comparison is
+made within the same down and distance class: downs 1, 2 and 3--4, and yards to
+go 1--3, 4--6, 7--10 and 11+. We keep only pass plays (\texttt{pass\_result}
+not null: completions, incompletions, interceptions, sacks and scrambles), not
+nullified by a penalty, with a down between 1 and 4.
+
+\textbf{Blitz.} A blitz is an extra rusher who normally drops into coverage, so
+we use the cohort defenders lined up as CB, SLOT\_CB, OLB, MLB, HIGH\_SAFETY or
+BOX\_SAFETY with \texttt{blitzing} recorded: 49,301 rows, of which only 1,088
+are blitzes (2.2\%; 611 by slot cornerbacks and 273 by outside linebackers). We
+aggregate \textbf{to one row per play}: a play is a ``blitz play'' if at least
+one cohort defender blitzes, the sack indicator is
+$\mathbb{1}[\texttt{pass\_result}=\text{S}]$, and EPA is taken once per play.
+This gives 36,115 plays, 1,079 of them with a blitz (3.0\%).
+
+\textbf{Get-off.} The get-off is the time a pass rusher needs to cross the line
+after the snap, recorded for the defensive linemen (EDGE and INTERIOR\_LINE):
+33,061 rows (18,658 EDGE, 14,403 interior). Because edge rushers start faster
+than interior linemen, we split the get-off into \textbf{quartiles within each
+role} (EDGE: Q1 $\le$ 0.73\,s, Q4 $\ge$ 1.01\,s; interior: Q1 $\le$ 0.87\,s,
+Q4 $\ge$ 1.16\,s). To attribute the outcome of a play to a single get-off, we
+keep only the plays with exactly one cohort lineman: 22,306 plays. We compare
+the fastest quartile (Q1) with the slowest (Q4).
+
+\textbf{Summary measure.} In each stratum we compute the sack rate and mean EPA
+of the two groups. We only use strata with at least 30 plays in each group and
+summarise them with the difference (blitz $-$ no blitz, or Q1 $-$ Q4) weighted by
+the number of plays of the blitz (or Q1) group, so that the summary is not
+driven by the most common situations of the comparison group. We report the
+number of plays behind every comparison, because the blitz group is small.
+
+\subsubsection{A3 -- From the Combine to the game}
+\label{sec:met-a3}
+
+\textbf{Approach.} Association analysis between a Combine time and an in-game
+measure, one row per player, separately by role. We use \textbf{Spearman's rank
+correlation}: per-player means have skewed distributions and a few extreme
+players, and we are interested in whether faster players are also better, not
+in a linear relation. Significance is assessed with the Fisher transformation of
+$\rho$ (standard error $1.06/\sqrt{n-3}$); with 30--85 players per group only
+moderate correlations can be detected.
+
+\textbf{Data and steps.}
+\begin{enumerate}
+    \item \textbf{Receivers.} For every offensive player with a recorded
+    separation on valid pass plays we compute the mean separation at the throw
+    and keep those with at least 30 routes. Joining
+    \texttt{combine\_results\_clean} on \texttt{nfl\_id} and keeping WR and TE
+    with a 40-yard time leaves \textbf{85 WR and 30 TE}.
+    \item \textbf{Defensive linemen.} For every defender who rushed the
+    quarterback (\texttt{blitzing = TRUE}) we compute the mean get-off and the
+    pressure rate (share of rushes with a recorded \texttt{time\_to\_pressure}),
+    keeping players with at least 50 rushes. Each player is assigned to EDGE or
+    INTERIOR\_LINE according to where he lines up in at least half of his
+    rushes. With a Combine DL record and a 40-yard time: \textbf{35 EDGE and 43
+    interior linemen}.
+    \item \textbf{Correlations.} Within each role we correlate the 40-yard time
+    and the 10-yard split with the in-game measure. We orient the sign so that
+    $\rho > 0$ always means ``faster at the Combine, better in games'' (more
+    separation, quicker get-off, more pressure).
+\end{enumerate}
+Pooling roles would be misleading: across all 78 linemen the correlation
+between 40-yard time and get-off is 0.76, but it mostly reflects that edge
+rushers are both lighter and quicker off the line than interior linemen (the
+same between-role effect seen for weight in Section~\ref{sec:eda-combine}).
+
+% ============================================================
+\subsection{Learning Tasks}
+\label{sec:learning}
+
+\subsubsection{M2 -- Classification: pass completion}
+\label{sec:met-m2}
+
+\textbf{Unit and target.} One row is a pass thrown to a cohort player
+(\texttt{target = TRUE}). Every player who can receive a pass is kept, so
+besides WR, slot and TE the sample also includes the few running backs and
+fullbacks targeted. The target is derived from \texttt{pass\_result}: we are
+interested only in whether the pass is caught, so the three outcomes become a
+binary label, completed (1) against incomplete or intercepted (0).
+
+\textbf{Predictors: only information available before the catch.} Everything
+that happens after the throw (yards gained, YAC, EPA, win probability added,
+tackles) is discarded to avoid leakage. The selected variables describe the
+situation (quarter, down, yards to go, time left, field position, score), the
+offense (formation, receiver alignment, motion at the snap), the defense
+(coverage type) and the receiver (alignment, route, cushion before the snap and
+separation at the throw).
+
+\textbf{Cleaning and new variables.} Starting from 9,842 targeted passes:
+\begin{itemize}
+    \item 8 rows without \texttt{offense\_formation} are removed;
+    \item 388 rows without \texttt{team\_coverage\_type} are removed: they are
+    all preseason games, almost all from 2023, so a ``missing'' category would
+    only mean ``2023 preseason game'' and the model would learn the type of game,
+    not the coverage;
+    \item 11 rows without \texttt{in\_motion\_at\_ball\_snap} are removed and the
+    variable becomes 0/1;
+    \item \texttt{yards\_to\_endline} combines \texttt{possession\_team},
+    \texttt{yardline\_side} and \texttt{yardline\_number}: $100 -
+    \text{yardline}$ when the ball is in the offense's own half, the yardline
+    otherwise;
+    \item \texttt{score\_diff} is the pre-snap score difference from the
+    offense's point of view (positive when the offense leads), from
+    \texttt{pre\_snap\_home\_score} $-$ \texttt{pre\_snap\_visitor\_score} and
+    the home team in \texttt{games};
+    \item \texttt{game\_clock} (\texttt{mm:ss}) is converted into seconds left in
+    the quarter;
+    \item \texttt{cushion} is missing in 851 rows (9\%): we add an indicator
+    \texttt{cushion\_missing} and impute the value with a random forest
+    regressor trained \textbf{only on the training rows} with a known cushion,
+    using pre-snap variables and not the label.
+\end{itemize}
+
+\textbf{Two data configurations.}
+\begin{itemize}
+    \item \textbf{A -- \texttt{player\_play} only} (15 features): the context,
+    defense and receiver variables listed above.
+    \item \textbf{B -- A + tracking} (18 features): three features computed from
+    the receiver's trajectory in \texttt{tracking\_sequences}: time from snap to
+    throw, yards gained downfield from the snap to the throw
+    (\texttt{depth\_at\_throw}) and speed at the throw.
+\end{itemize}
+The tracking features are joined before the split; 38 passes without a snap or
+throw event in the tracking are removed, so A and B use \textbf{the same 9,397
+rows and the same train/test split}, and the comparison measures only the
+effect of the added features.
+
+\textbf{Split.} The split follows time: the test set contains the most recent
+games, from week 11 of the 2025 regular season and the 2025 playoffs (1,937
+passes, 20.6\%); the training set contains everything before (7,460 passes). This
+way we evaluate the model as it would be used, to predict future games, and no
+game appears on both sides. The class balance is similar in the two sets (63.7\%
+and 62.4\% completed).
+
+\textbf{Algorithm and pipeline.} We use \textbf{gradient-boosted trees}
+(\texttt{GBTClassifier}). Several distributions are skewed (for example
+\texttt{score\_diff}, \texttt{yards\_to\_go}, cushion) and may contain extreme
+values; instead of removing rows from an already small sample, we use a
+tree-based model, which splits on thresholds and is little affected by outliers
+and by the scale of the features, so no scaling is needed. Categorical variables
+are encoded with \texttt{StringIndexer} (trees do not need one-hot encoding)
+and all features are assembled with \texttt{VectorAssembler} inside a
+\texttt{Pipeline}.
+
+\textbf{Tuning.} The whole pipeline is passed to a \texttt{CrossValidator}
+(3 folds on the training set, ROC AUC as selection metric), so the indexer is
+refitted in every fold. Grid: \texttt{maxDepth} $\in\{3,5\}$,
+\texttt{maxIter} $\in\{20,50\}$, \texttt{stepSize} $\in\{0.05,0.1\}$, the same
+for A and B.
+
+\textbf{Metrics and baseline.} The baseline predicts the majority class of the
+training set (completed), which gives 62.4\% accuracy on the test set. We report
+accuracy, weighted F1, ROC AUC and PR AUC on the untouched test set, the
+confusion matrix and the training metrics to check overfitting.
+
+\subsubsection{M1 -- Clustering: motifs in receiver movement}
+\label{sec:met-m1}
+
+\textbf{Unit and data.} One trajectory of a receiver (WR, SLOT\_WR or TE at the
+snap) in \texttt{tracking\_sequences}, built in notebook 02c: one row per
+player and play, with time-ordered arrays of positions, speed, acceleration,
+direction and events; plays moving left are flipped
+($x \leftarrow 120-x$, $y \leftarrow 53.3-y$) so that the offense always moves
+right, and frames are numbered from the snap (frame 0). We use the window
+from the snap to the throw (\texttt{pass\_forward}), at most 3\,s: what the
+receiver does before the ball is released. Of 53,283 receiver trajectories,
+46,134 have both a snap and a throw.
+
+\textbf{Data checks for this task.}
+\begin{itemize}
+    \item \emph{Missing values}: inside the sequences only \texttt{event} has
+    null values (3,753,252 of 4,022,060 frames). This is not lost data: most
+    frames have no labelled event, and we use the column only to locate the
+    snap and the throw, so nothing is imputed. \texttt{frame} is null only in
+    the 42 trajectories of plays without a \texttt{ball\_snap}, which cannot be
+    aligned and are excluded.
+    \item \emph{Format and standardisation}: \texttt{time} is a valid timestamp
+    in all rows, consecutive frames always differ by exactly 1 (100\,ms), the
+    position and event labels are consistent, and after the orientation
+    receivers move towards increasing $x$ (median 8.6 yards between snap and
+    throw).
+    \item \emph{Outliers}, removed \textbf{only for this task} (in the
+    analytical questions extreme values are kept and shown): 540 trajectories
+    with a snap-to-throw time beyond Tukey's far-out fence $Q_3 + 3\,\text{IQR}
+    = 6.6$\,s (broken plays, long scrambles), 56 with the throw within 1\,s (fewer
+    than two 0.5\,s segments, so no motif can exist) and 4 with physically
+    implausible values (speed $>$ 12\,yd/s or acceleration $>$ 15\,yd/s$^2$). No
+    trajectory leaves the field within the window. \textbf{45,534 trajectories}
+    (98.7\%) remain.
+\end{itemize}
+
+\textbf{From trajectory to symbols.} The window is split into 0.5\,s segments
+(5 frames). For each segment we compute the displacement downfield ($dx$) and
+the lateral displacement towards the sideline nearest to the receiver's
+alignment ($d_{out}$, positive outwards), so that an out route run on the left
+and on the right produce the same symbol. A segment becomes \texttt{S} if its
+speed is below 2\,yd/s; otherwise one of eight directions (\texttt{U} upfield,
+\texttt{UO} upfield-outside, \texttt{O} outside, \texttt{BO}, \texttt{B}
+backwards, \texttt{BI}, \texttt{I} inside, \texttt{UI} upfield-inside) with a
+\texttt{+} when faster than 6\,yd/s. A trajectory becomes a short word, for
+example \texttt{S U U U+ U+ U+} for a deep vertical route. Symbols are computed
+with Spark SQL higher-order functions on the arrays, so no data goes through
+the driver.
+
+\textbf{Motifs and representation.} Motifs are the sub-sequences of 2 and 3
+consecutive symbols (\texttt{NGram}). \texttt{CountVectorizer} keeps the 93
+motifs present in at least 1\% of the trajectories, \texttt{IDF} lowers the
+weight of motifs present almost everywhere (\texttt{S U}, \texttt{U U}), and
+\texttt{Normalizer} scales each vector to unit length, so that the Euclidean
+distance used by the algorithms behaves like a cosine distance and trajectories
+of different length are comparable. These estimators are fitted inside a
+\texttt{Pipeline}.
+
+\textbf{Algorithms.} We compare two clustering algorithms available in Spark
+ML: \textbf{K-Means} (flat, centroid-based) and \textbf{Bisecting K-Means}
+(hierarchical, divisive: it repeatedly splits one cluster in two). Spark has no
+agglomerative hierarchical clustering, which would require all pairwise
+distances; bisecting K-Means is the distributed hierarchical alternative.
+Both use 30 iterations and a fixed seed.
+
+\textbf{Choice of $k$ and evaluation.}
+\begin{itemize}
+    \item $k$ from 3 to 12, choosing the value with the highest silhouette
+    (cosine distance, computed on a fixed 30\% sample) and checking the
+    within-cluster cost (elbow);
+    \item \textbf{baseline}: a random partition with the same cluster sizes as
+    K-Means (labels permuted at random);
+    \item \textbf{external evaluation}: agreement with the route recorded in
+    \texttt{route\_ran}, which is \emph{not} used for clustering, with the
+    adjusted Rand index (ARI) and the normalised mutual information (NMI),
+    computed from a contingency table built in Spark;
+    \item \textbf{stability}: each algorithm is refitted on three 80\%
+    subsamples with different seeds and the partitions of all trajectories are
+    compared with the ARI;
+    \item \textbf{profiles}: cluster sizes, motifs with the highest weight in
+    each centroid, mean movement measures not used for clustering, routes, and
+    40 random trajectories per cluster.
 \end{itemize}
 
 % ============================================================
@@ -412,7 +602,9 @@ purpose; placing it next to Cover~1 or Cover~3 would distort the comparison.
     Parquet files.
     \item \textbf{Aggregate before joining.} We reduce tracking to the grain of
     the question (trajectory, play, player) before joining the small tables,
-    instead of joining 22 million frames and aggregating afterwards.
+    instead of joining 22 million frames and aggregating afterwards. In A2 and
+    A3 the player rows are aggregated to one row per play or per player before
+    any further step.
     \item \textbf{Broadcast joins.} Tables with 510--1,002 rows
     (\texttt{players}, \texttt{games}, \texttt{combine\_results}) are joined with
     \texttt{F.broadcast}: they are copied to every executor and the large side
@@ -426,23 +618,40 @@ purpose; placing it next to Cover~1 or Cover~3 would distort the comparison.
     on the trajectory key, with sorting inside each group instead of a global
     sort. Trajectories are short (at most 688 frames), so each array easily fits
     in memory.
-    \item \textbf{Partitions and skew.} Rows per game range from 109 to 57,058
-    (max/median = 2.5): skew is limited and no \emph{salting} is needed. We set
-    \texttt{spark.sql.shuffle.partitions} to 16 for small tables and 64 for
-    tracking, so that each partition has a reasonable size in local mode.
-    \item \textbf{Sampling by play.} The frame-rate check with \texttt{lag} over
-    an ordered window runs on 1\% of the plays selected with
+    \item \textbf{Array functions instead of exploding.} In M1 and in the
+    tracking features of M2, windows, segments and symbols are computed with
+    \texttt{slice}, \texttt{transform}, \texttt{array\_position} and
+    \texttt{element\_at} on the arrays of each row. The 4 million frames are never
+    exploded back into rows, so these steps need no shuffle at all.
+    \item \textbf{Window functions.} In A2 the get-off quartiles are computed
+    with \texttt{ntile(4)} over a window partitioned by role, and the number of
+    cohort linemen per play with a count over a window partitioned by play,
+    which avoids a separate aggregation and join.
+    \item \textbf{Partitions, caching and skew.} Rows per game range from 109 to
+    57,058 (max/median = 2.5): skew is limited and no \emph{salting} is needed. We
+    set \texttt{spark.sql.shuffle.partitions} to 16 for small tables and 64 for
+    tracking. The learning tables are small (about 9,400 and 45,500 rows) and
+    reused by many fits, so they are cached; in M2 they are coalesced to 4
+    partitions to reduce the scheduling overhead of the 50 model fits of the
+    cross-validation.
+    \item \textbf{Sampling.} The frame-rate check with \texttt{lag} over an
+    ordered window runs on 1\% of the plays selected with
     \texttt{pmod(xxhash64(game\_id, play\_id), 100) = 0}: the sample is
-    reproducible and contains whole trajectories, not isolated frames.
-    \item \textbf{Approximations and caching.} Percentiles are computed with
-    \texttt{percentile\_approx}, passing a list of quantiles in a single call.
-    The trajectory table, used in several checks, is cached.
+    reproducible and contains whole trajectories. In M1 the silhouette, which
+    needs pairwise distances, is computed on a fixed 30\% sample.
+    \item \textbf{Approximations.} Percentiles are computed with
+    \texttt{percentile\_approx} and \texttt{approxQuantile}, passing a list of
+    quantiles in a single call.
+    \item \textbf{Driver-side work only on small results.} Correlations in A3
+    (115 receivers, 78 linemen), the contingency tables of M1 and all plots use
+    tables already aggregated in Spark. ARI and NMI are computed from the
+    contingency table, so the cluster labels of 45,000 trajectories never reach
+    the driver.
     \item \textbf{Writing intermediate results.} Spark cannot overwrite a Parquet
     file it is reading: in 02b we write to a temporary folder and then replace
     the original. Each notebook ends with \texttt{spark.stop()} to free JVM
     memory (8\,GB driver in local mode).
     \item \textbf{Local tools.} \texttt{players} (510 rows) was explored with
     pandas, and the per-play table (02d) is built with pandas reading only 11
-    columns: the result has 114,954 rows. Plots only use tables already
-    aggregated in Spark.
+    columns: the result has 114,954 rows.
 \end{itemize}

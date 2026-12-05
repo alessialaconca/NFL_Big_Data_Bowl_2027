@@ -12,8 +12,9 @@ by median separation.
 \centering
 \small
 \caption{A1: separation and outcomes by coverage type. Receiver rows (WR, slot,
-TE) with separation recorded, seasons 2023--2025, prevent excluded. Receptions
-are the receiver's own; EPA is counted once per play.}
+TE) with separation recorded, seasons 2023--2025, prevent excluded. \% compl.\
+is the completion rate of the plays, computed on the receiver rows; receptions
+and YAC are the receiver's own; EPA is counted once per play.}
 \label{tab:a1-summary}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrrrrr}
@@ -58,7 +59,10 @@ variability (Q3 = 3.9 yards) than Cover~1 and Cover~2.
 \paragraph{More separation, more completions.}
 The completion rate follows the same order: 64--71\% against zone coverages,
 53--55\% against man coverages. At group level, then, greater separation is
-associated with more completions.
+associated with more completions. This is an association between coverage
+families, not a measure of the effect of separation on a single pass: the
+classifier in Section~\ref{sec:res-m2} confirms at pass level that separation at
+the throw is one of the most informative predictors of a completion.
 
 \paragraph{YAC and EPA change much less.}
 Mean YAC lies between 4.5 and 4.8 yards for all coverages except Cover~4 (3.95).
@@ -93,4 +97,355 @@ roles.
 \caption{Separation at the throw by coverage and alignment at the snap
 (outliers not shown).}
 \label{fig:a1-pos}
+\end{figure}
+
+% ============================================================
+\subsection{A2 -- Pressure, sacks and EPA}
+\label{sec:res-a2}
+
+\paragraph{Blitz.} Blitzes by cohort defenders are rare (1,079 of 36,115 pass
+plays) and concentrated in passing downs. The sack rate grows with the down
+even without a blitz (about 5\% on first down, 7--11\% on third and fourth
+down), which is why the comparison is made within strata. Of the 12 down and
+distance classes, 9 have at least 30 blitz plays (1,056 blitz plays in total,
+Figure~\ref{fig:a2-blitz}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{A2_blitz.png}
+\caption{A2: sack rate (left) and mean offensive EPA (right) of plays with and
+without a blitz by a cohort defender, by down and distance. Only classes with at
+least 30 plays per group.}
+\label{fig:a2-blitz}
+\end{figure}
+
+With a blitz the play ends in a sack more often in 8 of the 9 classes; weighted
+by the blitz plays, the sack rate is \textbf{2.1 percentage points higher}
+(for example 13.2\% against 6.9\% on third or fourth and short, 14.0\% against
+9.4\% on third or fourth and 4--6). The effect on EPA, however, is close to zero
+on average ($-0.009$ points per play): in five classes the offense gains less
+when the defense blitzes, in the other four it gains more, with swings in both
+directions of up to 0.4 points (second and 4--6: $-0.36$ with a blitz against
+$+0.06$; second and 7--10: $+0.22$ against $-0.04$). A blitz is a bet: it produces more sacks, but the uncovered receiver
+gives the offense a chance of a big gain, and on average the two effects
+cancel out. Many classes contain only 36--100 blitz plays, so the single
+differences are noisy; the summary is more reliable than any single class.
+
+\paragraph{Get-off.} The get-off of the cohort linemen shows a clearer and
+monotonic pattern (Table~\ref{tab:a2-getoff}): moving from the fastest to the
+slowest quartile, the sack rate falls from 7.3\% to 5.3\% and the mean EPA of
+the offense rises from $-0.071$ to $+0.035$.
+
+\begin{table}[H]
+\centering
+\small
+\caption{A2: plays with a single cohort defensive lineman, by get-off quartile
+within role (Q1 = fastest).}
+\label{tab:a2-getoff}
+\begin{tabular}{lrrr}
+\toprule
+Get-off quartile & Plays & \% sack & Mean EPA \\
+\midrule
+Q1 (fastest) & 5,487 & 7.3 & $-0.071$ \\
+Q2           & 5,529 & 6.7 & $-0.055$ \\
+Q3           & 5,592 & 5.8 & $-0.005$ \\
+Q4 (slowest) & 5,698 & 5.3 & $+0.035$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Within down and distance (Figure~\ref{fig:a2-getoff}; 10 classes with at least
+30 plays per group, 5,457 Q1 plays), a fast get-off raises the sack rate by
+\textbf{1.1 percentage points} and lowers the offense's EPA by \textbf{0.061
+points per play}, about 0.6 points every ten pass plays. The largest gains are
+on third and fourth down with 7 or more yards to go, where a fast rush lowers EPA
+by 0.14--0.16 points; on first and 7--10 the sack rate is the same but EPA still
+drops by 0.11.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{A2_getoff.png}
+\caption{A2: sack rate and mean offensive EPA of plays with a fast (Q1) and a
+slow (Q4) get-off of the only cohort lineman, by down and distance.}
+\label{fig:a2-getoff}
+\end{figure}
+
+Compared with the blitz, a quick get-off helps the defense without the cost of
+an extra rusher: it puts pressure on the quarterback while the coverage stays
+intact. Two cautions apply. The get-off is recorded only when the lineman rushes,
+and very quick throws may end the play before a slow rusher is measured; and
+the comparison is between plays, not a controlled experiment, so other
+differences between plays (the opponent's offensive line, the play call) are
+not removed.
+
+% ============================================================
+\subsection{A3 -- From the Combine to the game}
+\label{sec:res-a3}
+
+Figure~\ref{fig:a3} summarises the within-role Spearman correlations between the
+40-yard time and the in-game measure, oriented so that a positive value means
+that players faster at the Combine also do better in games.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{A3_sintesi.png}
+\caption{A3: Spearman correlation between the 40-yard time and in-game
+performance, within role, with 95\% intervals. Blue: interval excluding zero.}
+\label{fig:a3}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{A3: Spearman correlation between Combine times and in-game measures
+(raw sign: the Combine times are in seconds, lower = faster).}
+\label{tab:a3}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+Role & In-game measure & Players & Mean 40-yd (s) & Mean value & $\rho$ 40-yd & $\rho$ 10-yd \\
+\midrule
+WR & separation at throw (yd) & 85 & 4.47 & 3.04 & $-0.15$ & $-0.23$ \\
+TE & separation at throw (yd) & 30 & 4.70 & 3.21 & $+0.24$ & $+0.17$ \\
+EDGE & get-off (s) & 35 & 4.64 & 0.90 & $+0.17$ & $+0.19$ \\
+EDGE & pressure rate & 35 & 4.64 & 10.8\% & $-0.16$ & $-0.23$ \\
+INTERIOR\_LINE & get-off (s) & 43 & 5.04 & 1.05 & $+0.53$ & $+0.56$ \\
+INTERIOR\_LINE & pressure rate & 43 & 5.04 & 6.1\% & $-0.42$ & $-0.36$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Interior linemen: speed carries over.} Among the 43 interior
+linemen, those with a faster 40-yard dash also have a quicker get-off
+($\rho = 0.53$) and pressure the quarterback more often ($\rho = 0.42$ in the
+oriented scale); both intervals exclude zero, and the 10-yard split gives the
+same picture ($0.56$ and $0.36$). For a heavy player whose job starts with the
+first step, straight-line explosiveness is a good proxy of what he does at the
+snap.
+
+\paragraph{Edge rushers and receivers: little or no signal.} For edge rushers
+the correlations are small ($0.16$--$0.23$) and not significant: they are a
+more homogeneous group of fast athletes, and in games their success depends
+more on technique and on the blocker in front of them. For wide receivers the
+association with separation is weak ($0.15$ with the 40-yard time); the 10-yard
+split, which measures acceleration, does slightly better ($0.23$, at the limit of
+significance with 85 players). For tight ends the sign is even reversed
+($-0.24$, not significant, 30 players): their separation depends on the route
+and on whether they are used as blockers more than on top speed. Separation
+depends on route running, on the coverage (A1) and on the play design, so the
+Combine sprint explains only a small part of it.
+
+The limits are the sample sizes (30--85 players per role, so only moderate
+correlations can be detected) and the selection: only players who were drafted
+or signed, ran the 40-yard dash and played enough snaps are included.
+
+% ============================================================
+\subsection{M2 -- Completion classification}
+\label{sec:res-m2}
+
+The test set contains 1,937 passes from the end of the 2025 season (1,209
+completed, 728 not completed). Cross-validation chose the same hyperparameters
+for both configurations: shallow trees (\texttt{maxDepth} = 3), 50 iterations
+and \texttt{stepSize} = 0.05; deeper trees (depth 5) had a lower cross-validated
+AUC (0.728--0.733 against 0.745--0.748 for configuration A), a sign that with
+7,460 training rows more complex models start to overfit.
+
+\begin{table}[H]
+\centering
+\small
+\caption{M2: results on the test set (end of the 2025 season, 1,937 passes).
+F1 is weighted; recall C and NC are the recall of completed and not completed
+passes. CV AUC is the mean cross-validated AUC of the selected model on the
+training set.}
+\label{tab:m2}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+Configuration & Model & Accuracy & F1 & ROC AUC & PR AUC & Recall C & Recall NC & CV AUC \\
+\midrule
+-- & Majority class & 0.624 & 0.480 & 0.500 & 0.624 & 1.000 & 0.000 & -- \\
+A -- \texttt{player\_play} & GBT & 0.696 & 0.679 & 0.736 & 0.810 & 0.859 & 0.426 & 0.748 \\
+B -- A + tracking & GBT & 0.697 & 0.674 & 0.750 & 0.823 & 0.886 & 0.385 & 0.753 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{M2: confusion matrices on the test set (rows: actual, columns:
+predicted).}
+\label{tab:m2-cm}
+\begin{tabular}{lrr@{\hspace{2em}}lrr}
+\toprule
+\multicolumn{3}{c}{A -- \texttt{player\_play}} & \multicolumn{3}{c}{B -- A + tracking} \\
+\cmidrule(lr){1-3}\cmidrule(lr){4-6}
+ & Pred.\ NC & Pred.\ C & & Pred.\ NC & Pred.\ C \\
+\midrule
+Not completed & 310 & 418 & Not completed & 280 & 448 \\
+Completed & 171 & 1,038 & Completed & 138 & 1,071 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Both models beat the baseline, but not by much.} The GBT improves
+accuracy from 62.4\% to about 70\% and has a ROC AUC of 0.74--0.75: it ranks
+completed passes above incomplete ones three times out of four. The gain is
+modest. The models are good at recognising completions (recall 0.86--0.89) but
+find fewer than half of the incomplete passes (recall 0.39--0.43): most
+incompletions look, at the moment of the throw, like passes that are caught.
+The train--test gap is small (AUC 0.77 against 0.74 in A, 0.79 against 0.75 in
+B), so the limit is not overfitting but the information available.
+
+\paragraph{What changes with the tracking features.} Adding the three tracking
+features raises the AUC on the test set from 0.736 to 0.750 and the PR AUC from
+0.810 to 0.823, while accuracy is unchanged (0.696 and 0.697): the ranking of the
+passes improves, but at the default threshold of 0.5 model B predicts
+``completed'' even more often. The importance of the features shows why: in A the
+most used variables are the route (0.20), the separation at the throw (0.13), the
+cushion (0.10) and the coverage (0.09); in B the separation rises to 0.24 and
+the depth of the receiver at the throw becomes the second feature (0.17), ahead
+of the route (0.14). The depth at the throw carries information that the route
+label only approximates, since the same route can be thrown at very different
+depths.
+
+\paragraph{Why the results are limited.} The sample is relatively small
+(about 9,400 passes, 7,460 for training) and the outcome of a pass depends on
+events that happen after the throw and are not in the predictors: the accuracy
+of the throw, the catch itself, the defender's reaction to the ball. The
+separation is measured from the nearest defender only, and the tracking covers
+only the cohort, so we cannot describe where the other defenders are. With
+this information, distinguishing an incomplete pass from a completed one is
+genuinely hard; a lower decision threshold or class weights would increase the
+recall of incomplete passes, at the cost of more false alarms.
+
+% ============================================================
+\subsection{M1 -- Motifs and trajectory groups}
+\label{sec:res-m1}
+
+\paragraph{Motifs.} After cleaning, the 45,534 receiver trajectories become
+words of 2 to 6 symbols. The alphabet is dominated by upfield movement
+(\texttt{U} and \texttt{U+}, 41\% of the segments) and by the slow first
+segment of the release (\texttt{S}, 25\%); diagonal moves (\texttt{UO},
+\texttt{UI} and their fast versions) account for 27\%, pure lateral or backward
+moves for less than 8\%. 93 motifs appear in at least 1\% of the trajectories;
+the most frequent are the vertical stems (\texttt{S U}, \texttt{U U},
+\texttt{S U U}, \texttt{U+ U+}) and the diagonal releases (\texttt{UO UO},
+\texttt{UI UI}).
+
+\paragraph{Choice of $k$ and comparison of the algorithms.} K-Means has a
+higher silhouette than Bisecting K-Means for every $k$
+(Figure~\ref{fig:m1-k}); its maximum is at $k=10$ (0.305), where the cost curve
+also flattens. We use $k=10$ for both algorithms.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{M1_choice_k.png}
+\caption{M1: silhouette (cosine distance, 30\% sample) and within-cluster cost
+for $k$ from 3 to 12.}
+\label{fig:m1-k}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{M1: comparison with $k=10$. ARI and NMI with \texttt{route\_ran} are
+computed on the 45,388 trajectories with a recorded route; stability is the
+mean (minimum) ARI between three fits on 80\% subsamples.}
+\label{tab:m1}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Silhouette & ARI route & NMI route & Stability ARI & Cluster size (\%) \\
+\midrule
+Random partition (baseline) & $-0.012$ & 0.000 & 0.000 & -- & 3.6--19.5 \\
+K-Means & \textbf{0.305} & \textbf{0.075} & \textbf{0.160} & 0.52 (0.43) & 3.6--19.5 \\
+Bisecting K-Means & 0.196 & 0.047 & 0.129 & \textbf{0.57} (0.51) & 4.6--22.4 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Both algorithms find structure that the random baseline does not have
+(silhouette 0.31 and 0.20 against $-0.01$). K-Means separates the groups better
+and agrees more with the recorded routes; Bisecting K-Means, which builds the
+partition by successive splits, is slightly more stable across subsamples. The
+stability of both is moderate (ARI about 0.5): the core of the groups is
+reproducible, but trajectories at the border between two movement types change
+group from one fit to another. We describe the K-Means solution.
+
+\paragraph{Cluster profiles.} Table~\ref{tab:m1-profiles} and
+Figure~\ref{fig:m1-paths} show that the ten groups are recognisable movement
+types, defined mainly by the direction of the release and by speed.
+
+\begin{table}[H]
+\centering
+\small
+\caption{M1: K-Means clusters. Depth and lateral movement (positive = towards
+the sideline) are measured from the snap to the throw; these measures and
+\texttt{route\_ran} are not used for clustering.}
+\label{tab:m1-profiles}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrrrll}
+\toprule
+Cluster & \% & Depth (yd) & Lateral (yd) & Speed (yd/s) & Snap--throw (s) & Main motifs & Main routes \\
+\midrule
+5 & 16.1 & 14.5 & 0.1 & 5.1 & 3.26 & \texttt{U+ U+}, \texttt{U U+ U+} & POST 25\%, GO 25\%, CORNER 16\% \\
+6 & 13.9 & 8.9 & $-0.2$ & 3.9 & 2.39 & \texttt{S U U}, \texttt{U U} & HITCH 20\%, GO 19\%, IN 16\% \\
+0 & 6.2 & 8.3 & $-0.3$ & 3.3 & 2.74 & \texttt{U U U}, \texttt{U U} & HITCH 40\%, IN 21\%, GO 13\% \\
+2 & 19.5 & 6.7 & $-3.1$ & 4.3 & 2.86 & \texttt{U UI}, \texttt{UI+ UI+} & CROSS 30\%, SLANT 13\%, FLAT 11\% \\
+8 & 11.7 & 7.3 & $-6.3$ & 3.9 & 2.90 & \texttt{UI UI}, \texttt{S UI UI} & CROSS 42\%, HITCH 19\%, SLANT 13\% \\
+1 & 6.1 & 7.5 & 4.0 & 3.6 & 2.75 & \texttt{U UO}, \texttt{U U UO} & OUT 41\%, GO 25\%, HITCH 15\% \\
+3 & 10.7 & 7.4 & 5.6 & 3.8 & 2.68 & \texttt{UO UO}, \texttt{S UO UO} & GO 41\%, OUT 18\%, HITCH 15\% \\
+4 & 3.6 & 8.6 & 2.1 & 3.7 & 2.89 & \texttt{UO U}, \texttt{S UO U} & HITCH 26\%, IN 15\%, GO 15\% \\
+9 & 4.3 & 11.7 & 8.7 & 5.6 & 3.17 & \texttt{UO+ UO+}, \texttt{U+ UO+} & GO 53\%, OUT 21\%, CORNER 10\% \\
+7 & 7.9 & 3.1 & 1.0 & 2.1 & 2.57 & \texttt{S S}, \texttt{S S U} & FLAT 24\%, SCREEN 20\%, HITCH 14\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{M1_cluster_paths.png}
+\caption{M1: 40 random receiver paths per K-Means cluster, from the snap to the
+throw, relative to the position at the snap (lateral axis oriented towards the
+sideline).}
+\label{fig:m1-paths}
+\end{figure}
+
+Four families emerge:
+\begin{itemize}
+    \item \textbf{Vertical routes} (clusters 5, 6, 0; 36\%): straight upfield
+    stems. Cluster 5 is the deep, fast version (14.5 yards in 3.3\,s, posts,
+    go routes and corners); clusters 6 and 0 are shorter and slower stems that
+    end in a hitch or an in-cut, thrown earlier (2.4--2.7\,s).
+    \item \textbf{Inside-breaking routes} (clusters 2 and 8; 31\%): the receiver
+    moves towards the middle of the field, 3 or 6 yards on average. These are
+    crossing routes and slants; cluster 8 is the more lateral one (42\% crosses).
+    \item \textbf{Outside-breaking routes} (clusters 1, 3, 4, 9; 25\%): a stem
+    and then an out-cut (cluster 1, 41\% out routes), a diagonal outside release
+    (cluster 3), an outside release followed by a vertical stem (cluster 4), or
+    a fast run towards the sideline (cluster 9, 53\% go routes: fades along the
+    sideline).
+    \item \textbf{Slow or stationary receivers} (cluster 7; 8\%): almost no
+    movement before the throw (3 yards), flats and screens, where the receiver
+    waits for the ball or blocks.
+\end{itemize}
+
+\paragraph{Agreement with the recorded routes.} The agreement with
+\texttt{route\_ran} is low (ARI 0.075, NMI 0.16), even though most groups have a
+clear dominant route (Figure~\ref{fig:m1-routes}). Three reasons explain it.
+First, our window ends at the throw, at most 3\,s after the snap, while the route
+label describes the whole route: a go, a hitch and a post share the same first
+seconds and differ only at the break. Second, the same route label covers
+different depths and angles (a cross can be shallow or deep). Third, the motifs
+describe the direction of movement and not its exact timing, so a short and a
+long stem with the same shape fall in the same group. The clusters therefore
+describe \emph{how the receiver moves before the ball is released}, which is a
+different and complementary view from the play-designed route.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{M1_routes_by_cluster.png}
+\caption{M1: share of each recorded route within each K-Means cluster.}
+\label{fig:m1-routes}
 \end{figure}
