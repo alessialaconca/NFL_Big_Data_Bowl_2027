@@ -1877,3 +1877,20 @@ Il confronto si può riportare come verifica di robustezza: le conclusioni sul m
 ````
 </details>
 
+
+---
+
+## Aggiornamento: capping invece dell'eliminazione (notebook 05)
+
+Le righe con outlier non vengono più eliminate dal training della logistica. In training e test i valori fuori dai limiti di Tukey (k = 3, calcolati sul training) vengono riportati al limite. Gli indici delle celle si riferiscono al notebook com'era al momento della modifica (36 celle). Una copia della versione precedente è in `/private/tmp/claude-501/s/818356280109/scratchpad/tukey/05_before_capping.ipynb`.
+
+- Cella 7 (markdown): non cita più `train_lr`.
+- Cella 13 (markdown): "togliere solo i punti con una leva…" → "riportare al limite solo i punti con una leva…".
+- Cella 15 (markdown): **rimossa** la frase sulle 124 righe eliminate e sulla quota di completati; **aggiunte** le azioni toccate dal capping (124 nel training, 28 nel test).
+- Cella 16 (markdown): **rimossa** la sezione "Costruzione dei dati" (eliminazione nel training, `train_lr`/`test_lr`); **aggiunta** la sezione "Capping per la regressione logistica".
+- Cella 17 (codice): **rimossi** `train_lr`, `test_lr`, `oltre_soglia` e i conteggi colonna per colonna; **aggiunta** la funzione `capping(df)` con un solo conteggio delle azioni toccate.
+- Cella 29 (codice): `cv_logistica(numeriche_lr)` → `cv_logistica(numeriche_lr, dati=train)`.
+- Cella 30 (markdown): titolo e testo da "sui dati senza outlier" a "con capping".
+- Cella 31 (codice): **rimossa** la funzione duplicata `cv_logistica_dati`; **aggiunte** le chiamate `cv_logistica(..., capping(train))` e le previsioni su `capping(test)`. Variabili `*_out` → `*_cap`.
+- Cella 33 (markdown) e cella 34 (codice): "senza outlier" → "con capping".
+- Cella 35 (markdown): risultati riscritti. Logistica A ROC-AUC 0,733 → 0,733, B 0,748 → 0,749. I coefficienti sono praticamente invariati.
