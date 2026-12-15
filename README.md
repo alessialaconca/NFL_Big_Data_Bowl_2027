@@ -40,3 +40,4 @@ quindi funzionano su ogni computer senza cambiare percorsi.
 
 Note: i file `.parquet` sono cartelle; si leggono indicando la cartella.
 `player_play.csv` con Spark va letto con `multiLine=True` ed `escape='"'`.
+# NFL_Big_Data_Bowl_Group_5
